@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGF - Sistema de Gestión de Facturación</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <button class="menu-toggle no-print" onclick="document.getElementById('sidebar').classList.toggle('active')">☰</button>
+
+    <div class="app-container">
+        <aside class="sidebar no-print" id="sidebar">
+            <div class="logo">
+                <h2>SGF<span>.</span></h2>
+            </div>
+            <nav class="nav-menu">
+                <button onclick="mostrarSeccion('ventas'); document.getElementById('sidebar').classList.remove('active')" class="nav-item active" id="btn-nav-ventas">Punto de Venta</button>
+                <button onclick="mostrarSeccion('clientes'); document.getElementById('sidebar').classList.remove('active')" class="nav-item" id="btn-nav-clientes">Clientes</button>
+                <button onclick="mostrarSeccion('productos'); document.getElementById('sidebar').classList.remove('active')" class="nav-item" id="btn-nav-productos">Inventario</button>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <section id="seccion-ventas" class="modulo-seccion print-section">
+                <header class="section-header no-print">
+                    <h3>Generar Nueva Venta</h3>
+                    <div class="actions">
+                        <button onclick="nuevaVenta()" class="btn-new">Nueva Venta</button>
+                        <button onclick="finalizarVenta()" class="btn-print">Finalizar e Imprimir</button>
+                    </div>
+                </header>
+
+                <div class="factura-wrapper">
+                    <div class="factura-paper" id="factura">
+                        <div class="factura-header">
+                            <div class="empresa-info">
+                                <h1>FACTURA COMERCIAL</h1>
+                                <p>Servicios Profesionales de Tecnología</p>
+                            </div>
+                            <div class="factura-meta">
+                                <span class="badge-nro" id="nro-factura">Nº 0001</span>
+                                <p id="fecha-actual"></p>
+                            </div>
+                        </div>
+
+                        <div class="card search-area no-print">
+                            <div class="input-group">
+                                <label>Buscar Cliente (RUC o CI)</label>
+                                <div class="row">
+                                    <input type="text" id="input-buscar-ruc" placeholder="Ingrese el documento...">
+                                    <button onclick="buscarCliente()" class="btn-search">Validar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cliente-info-display">
+                            <div class="info-item">
+                                <label>Señor(es):</label>
+                                <span id="txt-cliente-nombre">---</span>
+                            </div>
+                            <div class="info-item">
+                                <label>RUC/CI:</label>
+                                <span id="txt-cliente-ruc">---</span>
+                            </div>
+                        </div>
+
+                        <div class="card search-area no-print">
+                            <div class="input-group">
+                                <label>Seleccionar Producto</label>
+                                <div class="row">
+                                    <select id="select-productos-venta">
+                                        <option value="">Cargando catálogo...</option>
+                                    </select>
+                                    <button onclick="agregarAlCarrito()" class="btn-add">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="tabla-factura">
+                                <thead>
+                                    <tr>
+                                        <th>Descripción</th>
+                                        <th class="text-center">Cant.</th>
+                                        <th class="text-right">Precio Unit.</th>
+                                        <th class="text-right">Subtotal</th>
+                                        <th class="no-print"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cuerpo-factura"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="totales-container">
+                            <div class="total-row">
+                                <span>Subtotal</span>
+                                <span id="val-subtotal">0</span>
+                            </div>
+                            <div class="total-row">
+                                <span>IVA (10%)</span>
+                                <span id="val-iva">0</span>
+                            </div>
+                            <div class="total-row grand-total">
+                                <span>Total Final</span>
+                                <span id="val-total">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="seccion-clientes" class="modulo-seccion print-section" style="display:none;">
+                <header class="section-header">
+                    <h3>Registro de Clientes</h3>
+                    <button onclick="imprimirReporte()" class="btn-print no-print">Imprimir Lista</button>
+                </header>
+                <div class="card no-print">
+                    <form id="form-clientes" class="grid-form">
+                        <input type="text" id="reg-cli-nombre" placeholder="Nombre completo" required>
+                        <input type="text" id="reg-cli-ruc" placeholder="RUC o Cédula" required>
+                        <button type="submit" class="btn-save">Registrar</button>
+                    </form>
+                </div>
+                <div class="card table-card">
+                    <table class="data-table">
+                        <thead><tr><th>Nombre</th><th>Documento</th><th class="no-print">Acción</th></tr></thead>
+                        <tbody id="db-lista-clientes"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="seccion-productos" class="modulo-seccion print-section" style="display:none;">
+                <header class="section-header">
+                    <h3>Catálogo de Productos</h3>
+                    <button onclick="imprimirReporte()" class="btn-print no-print">Imprimir Lista</button>
+                </header>
+                <div class="card no-print">
+                    <form id="form-productos" class="grid-form">
+                        <input type="text" id="reg-prod-nombre" placeholder="Nombre del artículo" required>
+                        <input type="number" id="reg-prod-precio" placeholder="Precio de venta" required>
+                        <button type="submit" class="btn-save">Guardar</button>
+                    </form>
+                </div>
+                <div class="card table-card">
+                    <table class="data-table">
+                        <thead><tr><th>Descripción</th><th>Precio (Gs.)</th><th class="no-print">Acción</th></tr></thead>
+                        <tbody id="db-lista-productos"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="js/app.js"></script>
+</body>
+</html>
